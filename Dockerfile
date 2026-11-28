@@ -37,6 +37,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
 ENTRYPOINT ["/sbin/tini", "--"]
 
 # Default command - runs mqtt-publisher script with USB serial path and MQTT credentials from env vars
-CMD ["node", "bin/resol-vbus-toolbox", \
-     "--path", "${VBUS_PATH:-/dev/ttyUSB0}", \
-     "--script", "scripts/mqtt-publisher.js"]
+CMD ["sh", "-c", "exec node bin/resol-vbus-toolbox --path \"${VBUS_PATH:-/dev/ttyUSB0}\" --script scripts/mqtt-publisher.js"]
