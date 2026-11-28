@@ -1,9 +1,11 @@
 const mqtt = require('mqtt');
+const fs = require('fs');
 
 const config = $.getScriptConfig('mqtt-publisher', () => ({
 
     // URL to connect to the MQTT broker.
-    // Reads from MQTT_URL environment variable, defaults to mqtt://127.0.0.1
+    // Reads from MQTT_URL environment variable, defaults to mqtt://127.0.0.1.
+    // Remote deployments should use mqtts:// and provide MQTT_CA_CERT.
     url: process.env.MQTT_URL || 'mqtt://127.0.0.1',
 
     // Additional options used to create the MQTT client. See
@@ -11,6 +13,8 @@ const config = $.getScriptConfig('mqtt-publisher', () => ({
     mqttClientOptions: {
         username: process.env.MQTT_USERNAME || undefined,
         password: process.env.MQTT_PASSWORD || undefined,
+        rejectUnauthorized: true,
+        ca: process.env.MQTT_CA_CERT ? fs.readFileSync(process.env.MQTT_CA_CERT) : undefined,
     },
 
     // Publish interval in milliseconds.

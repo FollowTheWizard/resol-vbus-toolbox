@@ -107,6 +107,10 @@ if (config.extendWebserver) {
     const { status } = webserver.server.reply;
 
     async function handleV1GetData(ctx) {
+        if (!webserver.authorizeRequest(ctx.req)) {
+            ctx.res.setHeader('WWW-Authenticate', 'Basic realm="VBus Toolbox"');
+            return webserver.unauthorized();
+        }
         const buffer = await getData(ctx.data);
         return status(200).type('application/octet-stream').send(buffer);
     }

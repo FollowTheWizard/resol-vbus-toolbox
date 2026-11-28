@@ -7,11 +7,11 @@ services:
     devices:
       - /dev/ttyACM0:/dev/ttyACM0
     environment:
-      # MQTT URL - update to your broker address
-      MQTT_URL: mqtt://192.168.178.243:1883
-      # Optional MQTT credentials
-      # MQTT_USERNAME: username
-      # MQTT_PASSWORD: password
+      # MQTT_URL must use mqtts:// and the broker's TLS port.
+      MQTT_URL: ${MQTT_URL:-mqtts://192.168.178.243:8883}
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      MQTT_CA_CERT: ${MQTT_CA_CERT:-}
     command: >
       node /app/bin/resol-vbus-toolbox
       --path /dev/ttyACM0

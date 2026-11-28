@@ -4,14 +4,18 @@ services:
   mqtt:
     image: eclipse-mosquitto:latest
     container_name: mqtt-broker
-    ports:
-      - "1883:1883"
-      - "9001:9001"
     volumes:
       - mosquitto_data:/mosquitto/data
       - mosquitto_logs:/mosquitto/log
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     environment:
       - TZ=UTC
+      - MQTT_USERNAME=${MQTT_USERNAME:?Set MQTT_USERNAME to enable MQTT authentication}
+      - MQTT_PASSWORD=${MQTT_PASSWORD:?Set MQTT_PASSWORD to enable MQTT authentication}
+    command:
+      - sh
+      - -c
+      - mosquitto_passwd -b -c /mosquitto/data/passwd "$${MQTT_USERNAME}" "$${MQTT_PASSWORD}" && exec mosquitto -c /mosquitto/config/mosquitto.conf
 
   resol-vbus:
     build: .

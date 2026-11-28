@@ -52,6 +52,10 @@ const reply = [
 ].join('\n');
 
 function handleGetResolDeviceInformation(ctx) {
+    if (!webserver.authorizeRequest(ctx.req)) {
+        ctx.res.setHeader('WWW-Authenticate', 'Basic realm="VBus Toolbox"');
+        return webserver.unauthorized();
+    }
     return status(200).type('text/plain').send(reply);
 }
 

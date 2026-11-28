@@ -23,6 +23,78 @@ npm install
 bin/resol-vbus-toolbox --help
 ```
 
+## Running in Docker
+
+The image `ivuehl/resol-vbus-toolbox:latest` runs the MQTT publisher and is
+published to Docker Hub. The repository includes two Compose configurations:
+
+- `docker-compose.yml` builds the image locally and starts a Mosquitto broker
+  alongside it.
+- `docker-compose.truenas.yml` pulls the published image and connects it to an
+  existing MQTT broker.
+
+Both configurations expect a USB VBus adapter. If your adapter uses a
+different device path, update the host and container paths in the selected
+Compose file.
+
+### Local broker
+
+From the repository directory, set MQTT credentials and start the services:
+
+```
+export MQTT_USERNAME='mqtt-user'
+export MQTT_PASSWORD='choose-a-strong-password'
+docker compose up -d --build
+```
+
+The credentials are used by both Mosquitto and the publisher. Compose fails
+when either variable is missing. To view publisher and broker logs:
+
+```
+docker compose logs -f resol-vbus
+docker compose logs -f mqtt
+```
+
+The broker is available only on the private Compose network; its ports are
+not published on the host. This setup uses unencrypted MQTT within that
+network. Do not expose the broker externally without configuring TLS and
+appropriate network restrictions. Stop the services with
+`docker compose down`; named volumes retain Mosquitto data and logs.
+
+### Existing MQTT broker (for example, TrueNAS)
+
+The TrueNAS Compose file connects to an MQTT broker you manage. Configure the
+URL and credentials in the environment before starting it:
+
+```
+export MQTT_URL='mqtts://broker.example:8883'
+export MQTT_USERNAME='mqtt-user'
+export MQTT_PASSWORD='choose-a-strong-password'
+docker compose -f docker-compose.truenas.yml up -d
+```
+
+Update the default VBus device path in `docker-compose.truenas.yml` if needed.
+Use `mqtts://` for remote brokers so credentials and telemetry are encrypted.
+For a broker using a private certificate authority, set `MQTT_CA_CERT` to the
+certificate path inside the container and add a read-only mount to the
+`resol-vbus` service. For example, mount the host certificate and set
+`MQTT_CA_CERT` to `/run/certs/mqtt-ca.crt`:
+
+```
+volumes:
+  - /path/on/host/ca.crt:/run/certs/mqtt-ca.crt:ro
+```
+
+Keep credentials out of the Compose file and source control.
+
+View logs with `docker compose -f docker-compose.truenas.yml logs -f`; update
+the published image with:
+
+```
+docker compose -f docker-compose.truenas.yml pull
+docker compose -f docker-compose.truenas.yml up -d
+```
+
 
 ## Usage
 
@@ -99,6 +171,31 @@ The `scripts` directory of this repo contains several example scripts to use:
 - `scripts/text-logger.js`: Log VBus values to text files
 - `scripts/vbus-logger.js`: Log VBus packets to binary files
 - `scripts/webserver.js`: Provide a webserver, can be extended by other scripts
+
+### Securing MQTT and the webserver
+
+The MQTT and webserver deployments require explicit authentication for remote
+access. Set both webserver credentials before starting a network-visible
+webserver:
+
+```
+WEBSERVER_USERNAME=<username> WEBSERVER_PASSWORD=<password> \
+  bin/resol-vbus-toolbox --script scripts/webserver.js
+```
+
+The webserver permits loopback access without credentials. Remote HTTP and
+WebSocket clients must authenticate with HTTP Basic credentials.
+
+For MQTT, use `mqtts://` and provide `MQTT_USERNAME`, `MQTT_PASSWORD`, and
+optionally `MQTT_CA_CERT` for a private certificate authority:
+
+```
+MQTT_URL=mqtts://broker.example:8883 \
+MQTT_USERNAME=<username> \
+MQTT_PASSWORD=<password> \
+MQTT_CA_CERT=/path/to/ca.crt \
+  bin/resol-vbus-toolbox --script scripts/mqtt-publisher.js
+```
 
 
 ### Using a configuration file

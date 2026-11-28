@@ -114,24 +114,40 @@ if (config.extendWebserver) {
     const { status } = webserver.server.reply;
 
     function handleV1SetEnabled(ctx) {
+        if (!webserver.authorizeRequest(ctx.req)) {
+            ctx.res.setHeader('WWW-Authenticate', 'Basic realm="VBus Toolbox"');
+            return webserver.unauthorized();
+        }
         const { moduleNr, enabled } = ctx.data;
         setEnabled(moduleNr, enabled);
         return status(200).json({});
     }
 
     function handleV1SetSensorValue(ctx) {
+        if (!webserver.authorizeRequest(ctx.req)) {
+            ctx.res.setHeader('WWW-Authenticate', 'Basic realm="VBus Toolbox"');
+            return webserver.unauthorized();
+        }
         const { moduleNr, sensorNr, value } = ctx.data;
         setSensorValue(moduleNr, sensorNr, value);
         return status(200).json({});
     }
 
     function handleV1GetRelais(ctx) {
+        if (!webserver.authorizeRequest(ctx.req)) {
+            ctx.res.setHeader('WWW-Authenticate', 'Basic realm="VBus Toolbox"');
+            return webserver.unauthorized();
+        }
         const { moduleNr, relaisNr } = ctx.data;
         const relais = getRelais(moduleNr, relaisNr);
         return status(200).json(relais);
     }
 
     function handleV1GetRelaisValue(ctx) {
+        if (!webserver.authorizeRequest(ctx.req)) {
+            ctx.res.setHeader('WWW-Authenticate', 'Basic realm="VBus Toolbox"');
+            return webserver.unauthorized();
+        }
         const { moduleNr, relaisNr } = ctx.data;
         const value = getRelaisValue(moduleNr, relaisNr);
         return status(200).json(value);
