@@ -26,7 +26,9 @@ bin/resol-vbus-toolbox --help
 ## Running in Docker
 
 The image `ivuehl/resol-vbus-toolbox:latest` runs the MQTT publisher and is
-published to Docker Hub. The repository includes two Compose configurations:
+published to Docker Hub for `linux/amd64`, `linux/arm64`, and `linux/arm/v7`.
+Docker automatically selects the matching image for your host. The repository
+includes two Compose configurations:
 
 - `docker-compose.yml` builds the image locally and starts a Mosquitto broker
   alongside it.
